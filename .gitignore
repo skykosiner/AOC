@@ -1,6 +1,7 @@
 **/input
 **/venv
 **/node_modules
+/__pycache__/
 
 
 # Added by cargo
