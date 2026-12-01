@@ -1,31 +1,45 @@
 #!/usr/bin/env python3
 
-from datetime import date
 import argparse
-import os
 import subprocess
-import resource
+import sys
+import time
+from datetime import date
+from pathlib import Path
+
 
 def main():
     now = date.today()
-    program = argparse.ArgumentParser(prog="AOC Runner", description="Wrapper to run AOC solutions")
-    _ = program.add_argument("-test", action='store_true')
-    _ = program.add_argument("year", default=now.year, type=str, nargs="?")
-    _ = program.add_argument("day", default=now.day, type=str, nargs="?")
+    parser = argparse.ArgumentParser(description="Run AoC solutions")
+    parser.add_argument("-t", "--test", action="store_true", help="Use input.test instead of input")
+    parser.add_argument("day", nargs="?", default=str(now.day), help="Day (defaults to today)")
+    parser.add_argument("year", nargs="?", default=str(now.year), help="Year (defaults to current year)")
+    args = parser.parse_args()
 
-    args = program.parse_args()
+    day_dir = Path(args.year) / args.day
+    if not day_dir.is_dir():
+        sys.exit(f"Directory not found: {day_dir}")
 
-    os.chdir(f"./{args.year}/{args.day}")
+    input_file = day_dir / ("input.test" if args.test else "input")
+    if not input_file.is_file():
+        sys.exit(f"Input file not found: {input_file}")
 
-    command = f"go run . {"-test" if args.test else ""}".split(" ")
-    usage_start = resource.getrusage(resource.RUSAGE_CHILDREN)
-    command = subprocess.run(command, capture_output=True, text=True)
-    usage_end = resource.getrusage(resource.RUSAGE_CHILDREN)
-    cpu_time = usage_end.ru_utime - usage_start.ru_utime
+    # Auto-detect Python or Go
+    if (day_dir / "main.py").exists():
+        cmd = [sys.executable, "main.py"]
+    elif (day_dir / "main.go").exists():
+        cmd = ["go", "run", "."] + (["-test"] if args.test else [])
+    else:
+        sys.exit(f"No main.py or main.go found in {day_dir}")
 
-    print(command.stdout)
-    print(command.stderr)
-    print("Time To Run:", cpu_time)
+    start = time.perf_counter()
+    with input_file.open("rb") as f:
+        res = subprocess.run(cmd, cwd=day_dir, stdin=f)
+    elapsed_ms = (time.perf_counter() - start) * 1000
+
+    print(f"\nTime: {elapsed_ms:.2f} ms")
+    sys.exit(res.returncode)
+
 
 if __name__ == "__main__":
     main()

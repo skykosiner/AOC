@@ -1,51 +1,46 @@
 #!/bin/sh
 
+set -e
+
 [ -z "$ADVENT_OF_CODE" ] && echo "Please make sure you have \$ADVENT_OF_CODE set to your login session." && exit 1
 
-day=$(date +%d | grep -oE "[1-9].*")
-year=$(date +%Y)
+day=${1:-$(date +%-d)}
+year=${2:-$(date +%Y)}
 
-[ -n "$1" ] && day="$1"
-[ -n "$2" ] && year="$2"
+dir="$year/$day"
+url="https://adventofcode.com/$year/day/$day"
 
-day_dir="$year/$day"
-mkdir -p "$day_dir"
+mkdir -p "$dir"
 
-main_file="$day_dir/main.go"
-input_file="$day_dir/input"
+[ -f "$dir/main.py" ] || cat << 'EOF' > "$dir/main.py"
+import sys
 
-[ ! -f "$main_file" ] && cat > "$main_file" <<- EOM
-package main
+def part1(lines):
+    ans = 0
+    for line in lines:
+        pass
+    return ans
 
-import (
-    "flag"
+def part2(lines):
+    ans = 0
+    for line in lines:
+        pass
+    return ans
 
-	"github.com/skykosiner/AOC/pkg/utils"
-)
+lines = sys.stdin.read().splitlines()
+print("Part 1:", part1(lines))
+print("Part 2:", part2(lines))
+EOF
 
-func main() {
-	test := flag.Bool("test", false, "Run test case or not")
-	flag.Parse()
-
-	var inputFile string
-	if *test {
-		inputFile = "./input.test"
-	} else {
-		inputFile = "./input"
-	}
-
-	lines := utils.ReadFile(inputFile)
-}
-EOM
+curl -fsSL --cookie "session=$ADVENT_OF_CODE" "$url/input" -o "$dir/input"
+curl -fsSL --cookie "session=$ADVENT_OF_CODE" "$url" | python3 -c '
+import sys, re, html
+m = re.search(r"<pre><code>(.*?)</code></pre>", sys.stdin.read(), re.S)
+if m: print(html.unescape(re.sub(r"<[^>]+>", "", m[1])), end="")
+' > "$dir/input.test"
 
 
-curl -fsSL --cookie "$ADVENT_OF_CODE" "https://adventofcode.com/$year/day/$day/input" -o "$input_file" || {
-    echo "Error: Failed to download input for day $day."
-    exit 1
-}
-
-# Open up the puzzle stuff in zen
 hyprctl dispatch workspace 2
-zen "https://adventofcode.com/$year/day/$day"
+helium "$url"
 
-nvim $main_file
+nvim "$dir/main.py"
