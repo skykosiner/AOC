@@ -9,19 +9,20 @@ year=${2:-$(date +%Y)}
 
 dir="$year/$day"
 url="https://adventofcode.com/$year/day/$day"
+ua="User-Agent: https://github.com/skykosiner/AOC by sky@skykosiner.com"
 
 mkdir -p "$dir"
 
 [ -f "$dir/main.py" ] || cat << 'EOF' > "$dir/main.py"
 import sys
 
-def part1(lines):
+def part1(lines: list[str]):
     ans = 0
     for line in lines:
         pass
     return ans
 
-def part2(lines):
+def part2(lines: list[str]):
     ans = 0
     for line in lines:
         pass
@@ -32,13 +33,14 @@ print("Part 1:", part1(lines))
 print("Part 2:", part2(lines))
 EOF
 
-curl -fsSL --cookie "session=$ADVENT_OF_CODE" "$url/input" -o "$dir/input"
-curl -fsSL --cookie "session=$ADVENT_OF_CODE" "$url" | python3 -c '
+curl_opts="-fsSL --retry 5 --retry-delay 3 --retry-all-errors"
+
+curl $curl_opts -H "$ua" --cookie "session=$ADVENT_OF_CODE" "$url/input" -o "$dir/input"
+curl $curl_opts -H "$ua" --cookie "session=$ADVENT_OF_CODE" "$url" | python3 -c '
 import sys, re, html
 m = re.search(r"<pre><code>(.*?)</code></pre>", sys.stdin.read(), re.S)
 if m: print(html.unescape(re.sub(r"<[^>]+>", "", m[1])), end="")
 ' > "$dir/input.test"
-
 
 hyprctl dispatch workspace 2
 helium "$url"
