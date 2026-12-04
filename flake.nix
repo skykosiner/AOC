@@ -14,7 +14,6 @@
         # packages = [
           # (pkgs.python3.withPackages (
           #   ps: with ps; [
-          #     # Add any extra libs you like for AoC (e.g., numpy, networkx, z3-solver)
           #   ]
           # ))
           # pkgs.pyright # or pkgs.basedpyright / pkgs.ruff for Neovim LSP

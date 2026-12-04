@@ -1,8 +1,7 @@
 use std::fs;
 
-
 fn main() {
-    let lines = fs::read_to_string("../2024/1/input").expect("Error reading file");
+    let lines = fs::read_to_string("./2024/1/input").expect("Error reading file");
     let nums: Vec<(i32, i32)> = lines
         .split("\n")
         .filter_map(|s| {
