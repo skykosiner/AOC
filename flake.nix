@@ -11,13 +11,14 @@
     in
     {
       devShells.${system}.default = pkgs.mkShell {
-        # packages = [
-          # (pkgs.python3.withPackages (
-          #   ps: with ps; [
-          #   ]
-          # ))
+        packages = [
+          (pkgs.python3.withPackages (
+            ps: with ps; [
+                networkx
+            ]
+          ))
           # pkgs.pyright # or pkgs.basedpyright / pkgs.ruff for Neovim LSP
-        # ];
+        ];
 
         shellHook = ''
           export PYTHONPATH="$PWD:$PYTHONPATH"
