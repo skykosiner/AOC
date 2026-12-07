@@ -15,6 +15,7 @@
           (pkgs.python3.withPackages (
             ps: with ps; [
                 networkx
+                z3-solver
             ]
           ))
           # pkgs.pyright # or pkgs.basedpyright / pkgs.ruff for Neovim LSP
