@@ -11,3 +11,13 @@ def least_common(array: Any, to_find: int | None =None):
     if to_find is None:
         return sorted(counter.items(), key=itemgetter(1), reverse=False)
     return heapq.nsmallest(to_find, counter.items(), key=itemgetter(1))
+
+def print_grid(grid: list[list[str]]):
+    str = ""
+
+    for g in grid:
+        for r in g:
+            str += r
+        str += "\n"
+
+    print(str)
